@@ -211,9 +211,9 @@ def test_pchome_drops_add_on_only_items() -> None:
     platform = PChomePlatform()
     body = msgspec.json.encode(
         {
-            "prods": [
-                {"Id": "A", "name": "【加價購】 膠囊回收袋", "price": 1},
-                {"Id": "B", "name": "濾掛咖啡 10入", "price": 199},
+            "Prods": [
+                {"Id": "A", "Name": "【加價購】 膠囊回收袋", "Price": 1},
+                {"Id": "B", "Name": "濾掛咖啡 10入", "Price": 199},
             ]
         }
     )
@@ -305,7 +305,7 @@ EXPECTED = {
     "ruten": (6, 6),
     "yahoo_shopping": (6, 6),
     "etmall": (40, 40),
-    "pchome": (19, 19),
+    "pchome": (20, 20),
     "yahoo_auction": (4, 4),
 }
 
