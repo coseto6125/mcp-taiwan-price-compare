@@ -16,17 +16,17 @@ from price_compare.platforms.base import BasePlatform, Candidate
 
 
 class _PChomeProd(msgspec.Struct):
-    """PChome product from API response."""
+    """PChome product from API response (v4.3; v3.3 was retired 2026-12-15)."""
 
     Id: str
-    name: str
-    price: int
+    Name: str
+    Price: int
 
 
 class _PChomeResponse(msgspec.Struct):
-    """PChome API response."""
+    """PChome API response (v4.3)."""
 
-    prods: list[_PChomeProd] = []
+    Prods: list[_PChomeProd] = []
 
 
 _decoder = msgspec.json.Decoder(_PChomeResponse)
@@ -40,7 +40,7 @@ class PChomePlatform(BasePlatform[list[bytes]]):
     name = "pchome"
     # sort=prc/ac picks WHICH items come back (the cheapest), but pages are
     # fetched concurrently and concatenated, so the pipeline orders the result.
-    _BASE_URL = "https://ecshweb.pchome.com.tw/search/v3.3/all/results"
+    _BASE_URL = "https://ecshweb.pchome.com.tw/search/v4.3/all/results"
     _PRODUCT_URL = "https://24h.pchome.com.tw/prod/{}"
     # PChome marks add-on items with this prefix and exposes no field for them. They
     # cannot be bought on their own, so their price is not one a shopper can pay.
@@ -64,12 +64,12 @@ class PChomePlatform(BasePlatform[list[bytes]]):
         """Read products out of each page body."""
         for body in payload:
             with suppress(msgspec.DecodeError):
-                for item in _decoder.decode(body).prods:
-                    if self._ADD_ON_MARKER in item.name:
+                for item in _decoder.decode(body).Prods:
+                    if self._ADD_ON_MARKER in item.Name:
                         continue
                     yield Candidate(
                         id=item.Id,
-                        name=item.name,
-                        price=item.price,
+                        name=item.Name,
+                        price=item.Price,
                         url=self._PRODUCT_URL.format(item.Id),
                     )
